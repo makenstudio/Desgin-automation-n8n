@@ -1,0 +1,598 @@
+{
+  "name": "Desgin-auto-workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "={{ $json.downloadUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1872,
+        0
+      ],
+      "id": "cfdc8082-8bde-4474-9f88-112556862175",
+      "name": "HTTP Request downloadUrl",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DOvxweQGVom75Lyd",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.8-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.8-flash"
+        },
+        "text": "\nYou are checking a UI screenshot against one requirement.\n\nRequirement: the hero shows a single-line subheadline \"Fixed price. Fixed date. Built to your approved spec.\" under the main headline, with no three-line paragraph there.\n\nReply with exactly two lines and nothing else:\nVERDICT: YES\nREASON: one short sentence\n\nUse NO if the requirement is not met.",
+        "inputType": "binary",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        0
+      ],
+      "id": "c837939d-bc4b-4ffe-abae-49d7a0d9c3d3",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "jK5ESUywM4AOSZms",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1168e8bf-302e-4169-b2db-edd05b7e0f99",
+      "name": "Manual_Start_Trigger"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://stitch.googleapis.com/mcp",
+        "authentication": "headerAuth",
+        "tool": {
+          "__rl": true,
+          "value": "list_projects",
+          "mode": "list",
+          "cachedResultName": "list_projects"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "filter",
+              "displayName": "filter",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "pageSize",
+              "displayName": "pageSize",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "number",
+              "removed": true
+            },
+            {
+              "id": "pageToken",
+              "displayName": "pageToken",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3a5b0ab0-d102-472a-8a77-bc110bdd61f3",
+      "name": "MCP_Client_Get_Project",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DOvxweQGVom75Lyd",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://stitch.googleapis.com/mcp",
+        "authentication": "headerAuth",
+        "tool": {
+          "__rl": true,
+          "value": "list_screens",
+          "mode": "list",
+          "cachedResultName": "list_screens"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "6476592042030570695"
+          },
+          "matchingColumns": [
+            "projectId"
+          ],
+          "schema": [
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "14bae450-3f55-41ff-bce7-1ed858a5175e",
+      "name": "MCP_Client_Get_Screen",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DOvxweQGVom75Lyd",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://stitch.googleapis.com/mcp",
+        "authentication": "headerAuth",
+        "tool": {
+          "__rl": true,
+          "value": "edit_screens",
+          "mode": "list",
+          "cachedResultName": "edit_screens"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "=6476592042030570695",
+            "selectedScreenIds": "=[\n  \"{{ $json.screenId }}\"\n]",
+            "prompt": "=Keep the existing design system exactly as it is. Make only this single change: {{ $json.change }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "deviceType",
+              "displayName": "deviceType",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DEVICE_TYPE_UNSPECIFIED",
+                  "value": "DEVICE_TYPE_UNSPECIFIED"
+                },
+                {
+                  "name": "MOBILE",
+                  "value": "MOBILE"
+                },
+                {
+                  "name": "DESKTOP",
+                  "value": "DESKTOP"
+                },
+                {
+                  "name": "TABLET",
+                  "value": "TABLET"
+                },
+                {
+                  "name": "AGNOSTIC",
+                  "value": "AGNOSTIC"
+                }
+              ],
+              "removed": true
+            },
+            {
+              "id": "modelId",
+              "displayName": "modelId",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "MODEL_ID_UNSPECIFIED",
+                  "value": "MODEL_ID_UNSPECIFIED"
+                },
+                {
+                  "name": "GEMINI_3_8_FLASH",
+                  "value": "GEMINI_3_8_FLASH"
+                },
+                {
+                  "name": "GEMINI_3_5_FLASH_LITE",
+                  "value": "GEMINI_3_5_FLASH_LITE"
+                }
+              ],
+              "removed": true
+            },
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "selectedScreenIds",
+              "displayName": "selectedScreenIds",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "array",
+              "defaultValue": "[\n  \"string\"\n]",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "d4bd36b8-f4df-4cd3-bc18-f29306d370b6",
+      "name": "MCP_Client_Apply_Change",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DOvxweQGVom75Lyd",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nreturn [{\n  json: { mimeType: j.mimeType },\n  binary: {\n    data: {\n      data: j.dataString,\n      mimeType: 'image/jpeg',\n      fileName: 'screen.jpg'\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        0
+      ],
+      "id": "5fe622eb-5857-44fb-b6da-a673cb0095fc",
+      "name": "Code_Make_image_file"
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nconst text = j.candidates?.[0]?.content?.parts?.[0]?.text ?? j.text ?? JSON.stringify(j);\nconst v = text.match(/VERDICT:\\s*(YES|NO)/i);\nconst r = text.match(/REASON:\\s*([\\s\\S]*)/i);\nreturn [{\n  json: {\n    verdict: v ? v[1].toUpperCase() : 'UNKNOWN',\n    reason: r ? r[1].trim() : text,\n    screenId: $('Code_Queue').item.json.screenId\n  },\n  binary: $('Code_Make_Image_File').first().binary\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        0
+      ],
+      "id": "2a9924c6-5509-4250-b471-32c6e1de2a55",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      screenId: 'dfa0ce7a63d74344aa7a955353ac5dea',\n      change: 'replace the three-line paragraph under the main headline with the single-line subheadline \"Fixed price. Fixed date. Built to your approved spec.\" in #6e6e73',\n      done_when: 'the hero shows a single-line subheadline \"Fixed price. Fixed date. Built to your approved spec.\" under the main headline, with no three-line paragraph there'\n    }\n  },\n  {\n    json: {\n      screenId: '35186217c51843b689d8d00bed61e0a7',\n      change: 'replace the three-line paragraph under the main headline with the single-line subheadline \"Fixed price. Fixed date. Built to your approved spec.\" in #6e6e73',\n      done_when: 'the hero shows a single-line subheadline \"Fixed price. Fixed date. Built to your approved spec.\" under the main headline, with no three-line paragraph there'\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "d7e61101-d537-4a1f-8f56-a71bd8116f5c",
+      "name": "Code_Queue"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        928,
+        -32
+      ],
+      "id": "d9a31d33-345f-454f-8517-ea4abacca232",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = $input.first().json;\nconst t = (out.content || []).find(c => c.type === 'text');\nconst data = typeof t.text === 'string' ? JSON.parse(t.text) : t.text;\nconst s = data.outputComponents[0].design.screens[0];\nreturn [{ json: { screenId: s.id, downloadUrl: s.screenshot.downloadUrl } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        0
+      ],
+      "id": "f416b1db-9f04-4e99-bf75-5501ab8bfda0",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f7ca05b0-942c-472a-a9a7-4d48194b9c45",
+              "leftValue": "={{ $json.verdict }}",
+              "rightValue": "YES",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2656,
+        16
+      ],
+      "id": "9870befc-e9e9-4a3b-bbfb-ffaaf80165af",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.screenId }}.jpg",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2864,
+        96
+      ],
+      "id": "7202b5fc-d819-43c3-8f4d-20d6ad7db9c5",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "zIk223Pukma1ONpi",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request downloadUrl": {
+      "main": [
+        [
+          {
+            "node": "Code_Make_image_file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual_Start_Trigger": {
+      "main": [
+        [
+          {
+            "node": "MCP_Client_Get_Project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP_Client_Get_Project": {
+      "main": [
+        [
+          {
+            "node": "MCP_Client_Get_Screen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP_Client_Get_Screen": {
+      "main": [
+        [
+          {
+            "node": "Code_Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP_Client_Apply_Change": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Make_image_file": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Queue": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "MCP_Client_Apply_Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request downloadUrl",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "64e53957-7380-48d3-9c97-ddb55f07352f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "da548a1b0cab3865e4132a71282e534d3e17e68177badc383f0c980ec6ff4fe9"
+  },
+  "id": "W75sDwxyHuU3fLrx",
+  "tags": []
+}
