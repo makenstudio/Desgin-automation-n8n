@@ -40,9 +40,9 @@ What automation does not do is make Stitch faster. Each edit still takes as long
 | 7 | Extract image link (Code) | Reads the edit response and pulls out the new screen id and the image download URL. |
 | 8 | Download image (HTTP Request) | Fetches the image bytes. |
 | 9 | Make image file (Code) | Turns the base64 body into a binary image so later nodes treat it as an image. |
-| 10 | Analyze an image (Gemini) | Sends the image and done\_when, and asks for exactly two lines: VERDICT: YES or NO, then REASON: one short sentence. |
-| 11 | Verdict (Code) | Parses those two lines into verdict, reason and screenId, and keeps the image attached to the item. |
-| 12 | IF verdict \= YES → Google Drive | Wired on the canvas, so only passing images would be uploaded. Not verified yet. |
+| 10 | Analyze an image (Gemini 3.5 Flash Lite) | Sends the image and done\_when, and asks for exactly two lines: VERDICT: YES or NO, then REASON: one short sentence. |
+| 11 | Verdict (Code) | Parses the response into verdict and reason, defaults an unrecognized verdict to NO and a missing reason to an empty string, creates a timestamped n8n-YYYYMMDD-HHMMSS.jpg filename, and keeps the image attached. |
+| 12 | IF verdict \= YES → Google Drive | Only YES results reach the upload node, which uses the generated filename. The Drive upload is wired but not verified end to end. |
 | 13 | Back to Loop Over Items | The last node returns to the loop, which starts the next item. |
 
 Two things learned while wiring it, both worth keeping:
@@ -54,7 +54,7 @@ Two things learned while wiring it, both worth keeping:
 
 > * The whole chain ran end to end on one screen: queue item, edit\_screens, new image, download, Gemini verdict, back to the loop. The edit returned a new screen with a new image, and the loop carried that image through to the judge.  
 > * The gate discriminates. The same image was judged twice. Against the true criterion ("the hero shows a single-line subheadline under the main headline, with no three-line paragraph there") Gemini returned VERDICT: YES. Against a deliberately false criterion ("is there a red button in the hero section?") it returned NO, and named what it saw instead: the Get started button is black with white text. A judge that only ever agrees is worth nothing, so this was the test that mattered.  
-> * The verdict format holds. The parser reads VERDICT and REASON reliably, and returns UNKNOWN rather than a silent pass when the model does not follow the format.
+> * The verdict format holds. The parser reads VERDICT and REASON; if it cannot find a valid YES or NO, it defaults to NO rather than passing the result.
 
 ![][image2]
 
