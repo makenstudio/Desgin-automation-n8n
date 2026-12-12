@@ -35,9 +35,9 @@
         "operation": "analyze",
         "modelId": {
           "__rl": true,
-          "value": "models/gemini-3.8-flash",
+          "value": "models/gemini-3.5-flash-lite",
           "mode": "list",
-          "cachedResultName": "models/gemini-3.8-flash"
+          "cachedResultName": "models/gemini-3.5-flash-lite"
         },
         "text": "\nYou are checking a UI screenshot against one requirement.\n\nRequirement: the hero shows a single-line subheadline \"Fixed price. Fixed date. Built to your approved spec.\" under the main headline, with no three-line paragraph there.\n\nReply with exactly two lines and nothing else:\nVERDICT: YES\nREASON: one short sentence\n\nUse NO if the requirement is not met.",
         "inputType": "binary",
@@ -321,7 +321,8 @@
     },
     {
       "parameters": {
-        "jsCode": "const j = $input.first().json;\nconst text = j.candidates?.[0]?.content?.parts?.[0]?.text ?? j.text ?? JSON.stringify(j);\nconst v = text.match(/VERDICT:\\s*(YES|NO)/i);\nconst r = text.match(/REASON:\\s*([\\s\\S]*)/i);\nreturn [{\n  json: {\n    verdict: v ? v[1].toUpperCase() : 'UNKNOWN',\n    reason: r ? r[1].trim() : text,\n    screenId: $('Code_Queue').item.json.screenId\n  },\n  binary: $('Code_Make_Image_File').first().binary\n}];"
+        "mode": "runOnceForEachItem",
+        "jsCode": "const text = $json.candidates?.[0]?.content?.parts?.[0]?.text ?? \"\";\nconst v = /VERDICT:\\s*(YES|NO)/i.exec(text);\nconst r = /REASON:\\s*([\\s\\S]*)/i.exec(text);\nconst bin = $('Code_Make_image_file').item?.binary ?? $('Code_Make_image_file').first().binary;\nreturn {\n  json: {\n    verdict: (v?.[1] ?? \"NO\").toUpperCase(),\n    reason: (r?.[1] ?? \"\").trim(),\n    fileName: \"n8n-\" + $now.toFormat(\"yyyyMMdd-HHmmss\") + \".jpg\"\n  },\n  binary: bin\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -407,7 +408,7 @@
     },
     {
       "parameters": {
-        "name": "={{ $json.screenId }}.jpg",
+        "name": "={{ $json.fileName }}",
         "driveId": {
           "__rl": true,
           "mode": "list",
@@ -588,7 +589,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "64e53957-7380-48d3-9c97-ddb55f07352f",
+  "versionId": "6f7f0cf6-7094-4112-8ddb-e21de4d062a9",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "da548a1b0cab3865e4132a71282e534d3e17e68177badc383f0c980ec6ff4fe9"
